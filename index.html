@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1f2430" />
+  <meta name="description" content="Jeu d'échecs deux joueurs hors-ligne, installable. Two-player offline chess, installable." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Échecs" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <title>Échecs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">♞</span>
+      <div class="brand-text">
+        <h1 data-i18n="app_title">Échecs</h1>
+        <p class="tagline" data-i18n="tagline">Deux joueurs, hors-ligne</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button id="btnInstall" class="icon-btn install-btn" data-i18n-title="install" hidden>
+        <span class="ico">⤓</span><span class="install-label" data-i18n="install">Installer</span>
+      </button>
+      <button id="btnSettings" class="icon-btn" data-i18n-title="settings"><span class="ico">⚙</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-area">
+      <div class="player player-top">
+        <span id="nameTop" class="player-name black">Noirs</span>
+        <span id="capTop" class="captured"></span>
+        <span id="clockTop" class="clock"></span>
+      </div>
+
+      <div id="boardWrap" class="board-wrap">
+        <div id="board" class="board" aria-label="Chessboard"></div>
+        <div id="overlay" class="overlay"></div>
+      </div>
+
+      <div class="player player-bottom">
+        <span id="nameBottom" class="player-name white">Blancs</span>
+        <span id="capBottom" class="captured"></span>
+        <span id="clockBottom" class="clock"></span>
+      </div>
+
+      <div id="status" class="status"></div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="toolbar">
+        <button id="btnNew" class="btn"><span class="ico">↻</span><span data-i18n="new_game">Nouvelle partie</span></button>
+        <button id="btnUndo" class="btn"><span class="ico">↶</span><span data-i18n="undo">Annuler</span></button>
+        <button id="btnFlip" class="btn"><span class="ico">⇅</span><span data-i18n="flip">Retourner</span></button>
+        <button id="btnDraw" class="btn"><span class="ico">½</span><span data-i18n="offer_draw">Nulle</span></button>
+        <button id="btnResign" class="btn btn-danger"><span class="ico">⚑</span><span data-i18n="resign">Abandonner</span></button>
+      </div>
+
+      <div class="panel moves-panel">
+        <h2 data-i18n="moves">Coups</h2>
+        <div id="moveList" class="move-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Settings drawer -->
+  <div id="settingsPanel" class="drawer">
+    <div id="settingsBackdrop" class="drawer-backdrop"></div>
+    <div class="drawer-content">
+      <div class="drawer-head">
+        <h2 data-i18n="settings">Réglages</h2>
+        <button id="btnCloseSettings" class="icon-btn" data-i18n-title="close"><span class="ico">✕</span></button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label" data-i18n="language">Langue</span>
+        <div class="lang-switch big" role="group">
+          <button class="lang-btn" data-lang="fr">Français</button>
+          <button class="lang-btn" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <label class="setting-row"><span data-i18n="highlights">Aide aux coups</span>
+        <input type="checkbox" id="setHints" class="switch" /></label>
+      <label class="setting-row"><span data-i18n="coordinates">Coordonnées</span>
+        <input type="checkbox" id="setCoords" class="switch" /></label>
+      <label class="setting-row"><span data-i18n="autoflip">Rotation auto</span>
+        <input type="checkbox" id="setAutoflip" class="switch" /></label>
+      <label class="setting-row"><span data-i18n="timer">Pendule</span>
+        <input type="checkbox" id="setTimer" class="switch" /></label>
+      <div id="timerDurations" class="setting-sub">
+        <span class="setting-label" data-i18n="clock_duration">Durée</span>
+        <div class="seg" role="group" aria-label="Clock duration">
+          <button type="button" class="seg-btn" data-minutes="15">15 min</button>
+          <button type="button" class="seg-btn" data-minutes="10">10 min</button>
+          <button type="button" class="seg-btn" data-minutes="5">5 min</button>
+          <button type="button" class="seg-btn" data-minutes="2">2 min</button>
+        </div>
+      </div>
+      <label class="setting-row"><span data-i18n="sound">Sons</span>
+        <input type="checkbox" id="setSound" class="switch" /></label>
+
+      <div class="help">
+        <h3 data-i18n="help_title">Comment jouer</h3>
+        <p data-i18n="help_body">Touchez une pièce pour voir ses coups possibles, puis touchez la case d'arrivée.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promotion modal -->
+  <div id="promoModal" class="modal">
+    <div class="modal-card">
+      <h3 data-i18n="promote_title">Choisir la promotion</h3>
+      <div id="promoChoices" class="promo-choices"></div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal">
+    <div id="confirmBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="confirm-actions">
+        <button id="confirmNo" class="btn">Non</button>
+        <button id="confirmYes" class="btn btn-primary">Oui</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
